@@ -1,11 +1,9 @@
-import helmet from "helmet";
-import cors from "cors";
-import env from "../config/env.js";
+const helmet = require("helmet");
+const cors = require("cors");
+const { env } = require("../config/env");
 
-/**
- * Recursively removes keys starting with "$" or containing "." to prevent
- * MongoDB / NoSQL operator injection (e.g. { email: { "$ne": "" } }).
- */
+// Recursively remove keys starting with "$" or containing "."
+// to stop MongoDB / NoSQL injection (e.g. { email: { "$ne": "" } }).
 function stripDangerousKeys(value) {
   if (Array.isArray(value)) {
     return value.map(stripDangerousKeys);
@@ -23,13 +21,11 @@ function stripDangerousKeys(value) {
   return value;
 }
 
-/**
- * Express 5-safe NoSQL sanitizer.
- * Note: req.query is read-only (getter) in Express 5, so we sanitize its nested
- * objects in place instead of reassigning req.query directly.
- */
+// Express 5-safe in-place sanitizer for req.params and req.query
 function sanitizeInPlace(target) {
-  if (!target || typeof target !== "object") return;
+  if (!target || typeof target !== "object") {
+    return;
+  }
   for (const key of Object.keys(target)) {
     if (key.startsWith("$") || key.includes(".")) {
       delete target[key];
@@ -42,7 +38,7 @@ function sanitizeInPlace(target) {
   }
 }
 
-export function sanitizeRequest(req, _res, next) {
+function sanitizeRequest(req, _res, next) {
   if (req.body && typeof req.body === "object") {
     req.body = stripDangerousKeys(req.body);
   }
@@ -55,16 +51,26 @@ export function sanitizeRequest(req, _res, next) {
   next();
 }
 
-export const securityHeaders = helmet({
+const securityHeaders = helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 });
 
-export const corsMiddleware = cors({
-  origin(origin, callback) {
-    // Allow requests with no Origin header (curl, Postman, health checks)
-    if (!origin) return callback(null, true);
-    if (origin === env.clientUrl) return callback(null, true);
+const corsMiddleware = cors({
+  origin: function (origin, callback) {
+    // Allow requests without Origin header (curl, Postman, server health checks)
+    if (!origin) {
+      return callback(null, true);
+    }
+    if (origin === env.clientUrl) {
+      return callback(null, true);
+    }
     return callback(new Error("Blocked by CORS policy"));
   },
-  credentials: true, // Required so HttpOnly JWT cookies work across frontend/backend
+  credentials: true,
 });
+
+module.exports = {
+  sanitizeRequest,
+  securityHeaders,
+  corsMiddleware,
+};

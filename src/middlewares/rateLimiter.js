@@ -1,9 +1,7 @@
-import rateLimit from "express-rate-limit";
+const rateLimit = require("express-rate-limit");
 
-/**
- * General API rate limiter: protects all /api routes from scraping & floods.
- */
-export const apiLimiter = rateLimit({
+// General API limiter: stops scraping and traffic floods on /api/*
+const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: 200,
   standardHeaders: "draft-7",
@@ -15,10 +13,8 @@ export const apiLimiter = rateLimit({
   },
 });
 
-/**
- * Stricter limiter for login/register routes to stop brute-force attacks.
- */
-export const authLimiter = rateLimit({
+// Stricter limiter for login/register routes (anti brute-force)
+const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: 15,
   standardHeaders: "draft-7",
@@ -30,10 +26,8 @@ export const authLimiter = rateLimit({
   },
 });
 
-/**
- * Write limiter for creating spots, reviews, or reports (anti-spam).
- */
-export const writeLimiter = rateLimit({
+// Write limiter for spot/review/report submissions (anti-spam)
+const writeLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   limit: 30,
   standardHeaders: "draft-7",
@@ -44,3 +38,9 @@ export const writeLimiter = rateLimit({
     data: null,
   },
 });
+
+module.exports = {
+  apiLimiter,
+  authLimiter,
+  writeLimiter,
+};

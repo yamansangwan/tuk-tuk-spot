@@ -1,23 +1,23 @@
-import { Router } from "express";
-import {
+const express = require("express");
+const {
   listNearbySpots,
   getSpotById,
   createSpot,
   updateSpot,
   deleteSpot,
   confirmSpotActive,
-} from "../controllers/spots.controller.js";
-import {
+} = require("../controllers/spots.controller");
+const {
   listReviewsBySpot,
   createReview,
-} from "../controllers/reviews.controller.js";
-import { createReport } from "../controllers/reports.controller.js";
-import { protect } from "../middlewares/auth.js";
-import { writeLimiter } from "../middlewares/rateLimiter.js";
+} = require("../controllers/reviews.controller");
+const { createReport } = require("../controllers/reports.controller");
+const { protect } = require("../middlewares/auth");
+const { writeLimiter } = require("../middlewares/rateLimiter");
 
-const router = Router();
+const router = express.Router();
 
-// Guest-accessible read routes (no login wall to find an auto!)
+// Guest-accessible read routes (no login wall to find an auto)
 router.get("/", listNearbySpots);
 router.get("/:id", getSpotById);
 router.get("/:id/reviews", listReviewsBySpot);
@@ -32,4 +32,4 @@ router.post("/:id/confirm", protect, writeLimiter, confirmSpotActive);
 router.post("/:id/reviews", protect, writeLimiter, createReview);
 router.post("/:id/reports", protect, writeLimiter, createReport);
 
-export default router;
+module.exports = router;

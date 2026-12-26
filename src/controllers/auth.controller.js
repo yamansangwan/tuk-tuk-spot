@@ -1,19 +1,95 @@
-import { sendNotImplemented } from "../utils/ApiResponse.js";
-
 // Phase 2: Register, Login, Logout, Refresh Token, Get Current User (/me)
-// Future improvement: Google OAuth sign-in can be added alongside token auth.
+// Future upgrade: Google OAuth login can be added alongside token auth.
 
-export const register = (_req, res) =>
-  sendNotImplemented(res, "User registration");
+async function register(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "User registration is planned for Phase 2.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[auth.register] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
 
-export const login = (_req, res) =>
-  sendNotImplemented(res, "User login");
+async function login(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "User login is planned for Phase 2.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[auth.login] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
 
-export const logout = (_req, res) =>
-  sendNotImplemented(res, "User logout");
+async function logout(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "User logout is planned for Phase 2.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[auth.logout] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
 
-export const refreshSession = (_req, res) =>
-  sendNotImplemented(res, "Token refresh");
+async function refreshSession(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "Token refresh is planned for Phase 2.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[auth.refreshSession] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
 
-export const getCurrentUser = (_req, res) =>
-  sendNotImplemented(res, "Current user profile");
+async function getCurrentUser(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "Current user profile is planned for Phase 2.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[auth.getCurrentUser] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
+
+module.exports = {
+  register,
+  login,
+  logout,
+  refreshSession,
+  getCurrentUser,
+};

@@ -1,12 +1,58 @@
-import { sendNotImplemented } from "../utils/ApiResponse.js";
-
 // Phase 4: Admin-only moderation routes (protected by protect + authorize("admin"))
 
-export const listOpenReports = (_req, res) =>
-  sendNotImplemented(res, "Admin reports queue");
+async function listOpenReports(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "Admin reports queue is planned for Phase 4.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[admin.listOpenReports] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
 
-export const resolveReport = (_req, res) =>
-  sendNotImplemented(res, "Admin report resolution");
+async function resolveReport(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "Admin report resolution is planned for Phase 4.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[admin.resolveReport] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
 
-export const toggleBanUser = (_req, res) =>
-  sendNotImplemented(res, "Admin user moderation");
+async function toggleBanUser(_req, res) {
+  try {
+    return res.status(501).json({
+      success: false,
+      message: "Admin user moderation is planned for Phase 4.",
+      data: null,
+    });
+  } catch (error) {
+    console.error("[admin.toggleBanUser] Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+      data: null,
+    });
+  }
+}
+
+module.exports = {
+  listOpenReports,
+  resolveReport,
+  toggleBanUser,
+};

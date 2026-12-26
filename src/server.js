@@ -1,9 +1,9 @@
-import http from "node:http";
-import env, { validateEnv } from "./config/env.js";
-import { connectDB, disconnectDB } from "./config/db.js";
-import { createApp } from "./app.js";
+const http = require("node:http");
+const { env, validateEnv } = require("./config/env");
+const { connectDB, disconnectDB } = require("./config/db");
+const { createApp } = require("./app");
 
-// Catch synchronous bugs that would otherwise leave the process unstable
+// Catch unexpected synchronous bugs so the process never stays unstable
 process.on("uncaughtException", (err) => {
   console.error("[fatal] Uncaught exception:", err);
   process.exit(1);
@@ -30,7 +30,6 @@ async function startServer() {
       process.exit(0);
     });
 
-    // Safety net: force exit if hanging connections prevent shutdown
     setTimeout(() => process.exit(1), 10000).unref();
   };
 

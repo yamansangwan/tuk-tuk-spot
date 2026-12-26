@@ -1,10 +1,10 @@
-import { Router } from "express";
-import { deleteReview } from "../controllers/reviews.controller.js";
-import { protect } from "../middlewares/auth.js";
+const express = require("express");
+const { deleteReview } = require("../controllers/reviews.controller");
+const { protect } = require("../middlewares/auth");
 
-const router = Router();
+const router = express.Router();
 
-// DELETE /api/reviews/:reviewId (owner or admin only — enforced in Phase 4)
+// DELETE /api/reviews/:reviewId (owner or admin only — Phase 4)
 router.delete("/:reviewId", protect, deleteReview);
 
-export default router;
+module.exports = router;

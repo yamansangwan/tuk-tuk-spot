@@ -1,13 +1,13 @@
-import { Router } from "express";
-import {
+const express = require("express");
+const {
   getNearbyTransitStops,
   searchLocation,
-} from "../controllers/transit.controller.js";
+} = require("../controllers/transit.controller");
 
-const router = Router();
+const router = express.Router();
 
-// Guest-accessible proxied OpenStreetMap routes (cached in MongoDB in Phase 5)
+// Guest-accessible OpenStreetMap proxy routes (cached in Phase 5)
 router.get("/stops", getNearbyTransitStops);
 router.get("/search", searchLocation);
 
-export default router;
+module.exports = router;

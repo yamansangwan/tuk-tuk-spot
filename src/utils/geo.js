@@ -1,24 +1,23 @@
-/**
- * Single source of truth for coordinate conversion.
- *
- * IMPORTANT:
- * - Leaflet (frontend maps) uses: [latitude, longitude]
- * - MongoDB GeoJSON (2dsphere) uses: [longitude, latitude]
- *
- * Always use these helpers so pins never land in the wrong place!
- */
+// Single helper for coordinate conversion.
+// Leaflet (frontend) uses: [latitude, longitude]
+// MongoDB GeoJSON uses:    [longitude, latitude]
 
-export function toGeoJsonPoint(lat, lng) {
+function toGeoJsonPoint(lat, lng) {
   return {
     type: "Point",
     coordinates: [Number(lng), Number(lat)],
   };
 }
 
-export function fromGeoJsonPoint(point) {
+function fromGeoJsonPoint(point) {
   if (!point || !Array.isArray(point.coordinates) || point.coordinates.length !== 2) {
     return null;
   }
   const [lng, lat] = point.coordinates;
   return { lat, lng };
 }
+
+module.exports = {
+  toGeoJsonPoint,
+  fromGeoJsonPoint,
+};

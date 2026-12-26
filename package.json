@@ -2,7 +2,6 @@
   "name": "tuk-tuk-spot-backend",
   "version": "0.1.0",
   "description": "Backend API for Tuk Tuk Spot — community-verified local auto-rickshaw stands map",
-  "type": "module",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",

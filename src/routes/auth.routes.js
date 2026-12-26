@@ -1,15 +1,15 @@
-import { Router } from "express";
-import {
+const express = require("express");
+const {
   register,
   login,
   logout,
   refreshSession,
   getCurrentUser,
-} from "../controllers/auth.controller.js";
-import { protect } from "../middlewares/auth.js";
-import { authLimiter } from "../middlewares/rateLimiter.js";
+} = require("../controllers/auth.controller");
+const { protect } = require("../middlewares/auth");
+const { authLimiter } = require("../middlewares/rateLimiter");
 
-const router = Router();
+const router = express.Router();
 
 // Public auth endpoints (strict rate limit against brute-force attacks)
 router.post("/register", authLimiter, register);
@@ -20,4 +20,4 @@ router.post("/refresh", authLimiter, refreshSession);
 // Protected endpoint — returns currently logged-in user
 router.get("/me", protect, getCurrentUser);
 
-export default router;
+module.exports = router;

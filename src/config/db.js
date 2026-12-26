@@ -1,11 +1,8 @@
-import mongoose from "mongoose";
-import env from "./env.js";
+const mongoose = require("mongoose");
+const { env } = require("./env");
 
-/**
- * Connects to MongoDB via Mongoose.
- * Uses a short selection timeout so startup errors show up quickly instead of hanging.
- */
-export async function connectDB() {
+// Connect to MongoDB using Mongoose
+async function connectDB() {
   if (!env.mongoUri) {
     console.warn(
       "[db] MONGO_URI not set — skipping database connection for Phase 1 skeleton."
@@ -28,20 +25,16 @@ export async function connectDB() {
   }
 }
 
-/**
- * Cleanly closes MongoDB connection during graceful shutdown.
- */
-export async function disconnectDB() {
+// Close MongoDB connection cleanly on shutdown
+async function disconnectDB() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
     console.log("[db] MongoDB connection closed.");
   }
 }
 
-/**
- * Human-readable DB state for /api/health.
- */
-export function getDBStatus() {
+// Return readable database state for /api/health
+function getDBStatus() {
   const states = {
     0: "disconnected",
     1: "connected",
@@ -50,3 +43,9 @@ export function getDBStatus() {
   };
   return states[mongoose.connection.readyState] || "unknown";
 }
+
+module.exports = {
+  connectDB,
+  disconnectDB,
+  getDBStatus,
+};

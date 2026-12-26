@@ -1,22 +1,21 @@
-import express from "express";
-import compression from "compression";
-import cookieParser from "cookie-parser";
-import morgan from "morgan";
-import env from "./config/env.js";
-import apiRouter from "./routes/index.js";
-import {
+const express = require("express");
+const compression = require("compression");
+const cookieParser = require("cookie-parser");
+const morgan = require("morgan");
+const { env } = require("./config/env");
+const apiRouter = require("./routes/index");
+const {
   securityHeaders,
   corsMiddleware,
   sanitizeRequest,
-} from "./middlewares/security.js";
-import { apiLimiter } from "./middlewares/rateLimiter.js";
-import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
+} = require("./middlewares/security");
+const { apiLimiter } = require("./middlewares/rateLimiter");
+const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 
-export function createApp() {
+function createApp() {
   const app = express();
 
-  // Behind Render/Railway/Nginx proxies, trust first proxy so rate-limit
-  // reads the real commuter IP instead of the proxy's IP.
+  // Trust first proxy in production so rate limiting sees real user IPs
   if (env.isProduction) {
     app.set("trust proxy", 1);
   }
@@ -50,4 +49,6 @@ export function createApp() {
   return app;
 }
 
-export default createApp;
+module.exports = {
+  createApp,
+};

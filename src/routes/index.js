@@ -1,12 +1,12 @@
-import { Router } from "express";
-import healthRoutes from "./health.routes.js";
-import authRoutes from "./auth.routes.js";
-import spotsRoutes from "./spots.routes.js";
-import reviewsRoutes from "./reviews.routes.js";
-import transitRoutes from "./transit.routes.js";
-import adminRoutes from "./admin.routes.js";
+const express = require("express");
+const healthRoutes = require("./health.routes");
+const authRoutes = require("./auth.routes");
+const spotsRoutes = require("./spots.routes");
+const reviewsRoutes = require("./reviews.routes");
+const transitRoutes = require("./transit.routes");
+const adminRoutes = require("./admin.routes");
 
-const router = Router();
+const router = express.Router();
 
 // Central API router mounted at /api in app.js
 router.use("/health", healthRoutes);
@@ -16,4 +16,4 @@ router.use("/reviews", reviewsRoutes);
 router.use("/transit", transitRoutes);
 router.use("/admin", adminRoutes);
 
-export default router;
+module.exports = router;

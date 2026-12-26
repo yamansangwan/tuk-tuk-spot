@@ -1,6 +1,6 @@
-import dotenv from "dotenv";
+const dotenv = require("dotenv");
 
-// Loads variables from backend/.env into process.env (if the file exists)
+// Load variables from backend/.env into process.env
 dotenv.config();
 
 const NODE_ENV = process.env.NODE_ENV || "development";
@@ -8,7 +8,7 @@ const isProduction = NODE_ENV === "production";
 
 const env = {
   nodeEnv: NODE_ENV,
-  isProduction,
+  isProduction: isProduction,
   port: Number(process.env.PORT) || 5000,
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   mongoUri: process.env.MONGO_URI || "",
@@ -32,16 +32,14 @@ const env = {
   },
 };
 
-/**
- * Validates required environment variables on startup.
- * - In production: fails fast so a misconfigured server never runs half-broken.
- * - In development: prints clear warnings so Phase 1 skeleton runs before .env is filled.
- */
-export function validateEnv() {
+// Check required environment variables on server startup
+function validateEnv() {
   const requiredInProd = ["MONGO_URI", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
   const missing = requiredInProd.filter((key) => !process.env[key]);
 
-  if (missing.length === 0) return;
+  if (missing.length === 0) {
+    return;
+  }
 
   if (isProduction) {
     throw new Error(
@@ -55,4 +53,7 @@ export function validateEnv() {
   );
 }
 
-export default env;
+module.exports = {
+  env,
+  validateEnv,
+};

@@ -1,20 +1,15 @@
-import { ApiError } from "../utils/ApiError.js";
+const { ApiError } = require("../utils/ApiError");
 
-/**
- * Verifies the user's JWT from the HttpOnly access cookie.
- * Phase 1 placeholder — real JWT verification + user lookup will be wired in Phase 2.
- */
-export function protect(_req, _res, next) {
+// Phase 1 placeholder — real JWT cookie verification will be added in Phase 2.
+function protect(_req, _res, next) {
   return next(
     new ApiError(501, "Authentication middleware will be activated in Phase 2.")
   );
 }
 
-/**
- * Role-based access control middleware.
- * Example: router.get("/reports", protect, authorize("admin"), listReports);
- */
-export function authorize(...allowedRoles) {
+// Role-based access check.
+// Example: router.get("/reports", protect, authorize("admin"), listOpenReports);
+function authorize(...allowedRoles) {
   return (req, _res, next) => {
     if (!req.user) {
       return next(new ApiError(401, "Authentication required."));
@@ -27,3 +22,8 @@ export function authorize(...allowedRoles) {
     return next();
   };
 }
+
+module.exports = {
+  protect,
+  authorize,
+};
