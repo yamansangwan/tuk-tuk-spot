@@ -1,7 +1,7 @@
 const http = require("node:http");
-const { env, validateEnv } = require("./config/env");
-const { connectDB, disconnectDB } = require("./config/db");
 const { createApp } = require("./app");
+const { env } = require("./config/env");
+const { connectDB, disconnectDB } = require("./config/db");
 
 // Catch unexpected synchronous bugs so the process never stays unstable
 process.on("uncaughtException", (err) => {
@@ -10,11 +10,9 @@ process.on("uncaughtException", (err) => {
 });
 
 async function startServer() {
-  validateEnv();
   await connectDB();
 
-  const app = createApp();
-  const server = http.createServer(app);
+  const server = http.createServer(createApp());
 
   server.listen(env.port, () => {
     console.log(
@@ -22,14 +20,13 @@ async function startServer() {
     );
   });
 
-  // Graceful shutdown: finish active requests and close MongoDB cleanly
+  // Graceful shutdown
   const shutdown = async (signal) => {
     console.log(`[server] Received ${signal}. Shutting down gracefully...`);
     server.close(async () => {
       await disconnectDB();
       process.exit(0);
     });
-
     setTimeout(() => process.exit(1), 10000).unref();
   };
 

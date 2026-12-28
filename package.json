@@ -2,6 +2,7 @@
   "name": "tuk-tuk-spot-backend",
   "version": "0.1.0",
   "description": "Backend API for Tuk Tuk Spot — community-verified local auto-rickshaw stands map",
+  "type": "commonjs",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
@@ -18,9 +19,10 @@
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
-    "mongoose": "^9.13.6",
+    "imagekit": "^5.0.0",
+    "mongoose": "^8.12.0",
     "morgan": "^1.10.0",
-    "zod": "^4.6.7"
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

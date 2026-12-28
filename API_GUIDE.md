@@ -40,7 +40,17 @@ npm run dev
 
 ---
 
+## Local Connection Status
+
+- Frontend: `http://localhost:5173`; Vite proxies `/api/*` to the backend on port `5000`.
+- `GET /api/health`: `200`; reports the current MongoDB connection state.
+- Latest local run: MongoDB reported `connected` after the DNS fallback was added.
+- `GET /api/spots` and `GET /api/auth/me`: `501` placeholders; those features are not implemented yet.
+- Unknown API routes return `404`.
+
+---
+
 ## Quick Test in Postman (Today)
-1. **Health Check:** `GET http://localhost:5000/api/health` → Expect `200 OK` with `"status": "ok"`.
+1. **Health Check:** `GET http://localhost:5000/api/health` → Expect `200 OK` with `"status": "ok"` and `"database": "connected"` when MongoDB is available.
 2. **Stub Route:** `GET http://localhost:5000/api/spots` → Expect `501` placeholder JSON.
 3. **404 Test:** `GET http://localhost:5000/api/unknown` → Expect `404` JSON (`Route not found`).

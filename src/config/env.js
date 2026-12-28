@@ -1,59 +1,19 @@
-const dotenv = require("dotenv");
+require("dotenv").config();
 
-// Load variables from backend/.env into process.env
-dotenv.config();
+const port = Number(process.env.PORT || 5000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be an integer between 1 and 65535.");
+}
 
-const NODE_ENV = process.env.NODE_ENV || "development";
-const isProduction = NODE_ENV === "production";
+const nodeEnv = process.env.NODE_ENV || "development";
 
 const env = {
-  nodeEnv: NODE_ENV,
-  isProduction: isProduction,
-  port: Number(process.env.PORT) || 5000,
+  port,
+  nodeEnv,
+  isProduction: nodeEnv === "production",
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
-  mongoUri: process.env.MONGO_URI || "",
-  jwtAccessSecret: process.env.JWT_ACCESS_SECRET || "",
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || "",
-  jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
-  jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
-  cloudinary: {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
-    apiKey: process.env.CLOUDINARY_API_KEY || "",
-    apiSecret: process.env.CLOUDINARY_API_SECRET || "",
-  },
-  osm: {
-    userAgent:
-      process.env.OSM_USER_AGENT || "TukTukSpotApp/1.0 (dev-placeholder)",
-    overpassUrl:
-      process.env.OVERPASS_API_URL ||
-      "https://overpass-api.de/api/interpreter",
-    nominatimUrl:
-      process.env.NOMINATIM_API_URL || "https://nominatim.openstreetmap.org",
-  },
 };
-
-// Check required environment variables on server startup
-function validateEnv() {
-  const requiredInProd = ["MONGO_URI", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
-  const missing = requiredInProd.filter((key) => !process.env[key]);
-
-  if (missing.length === 0) {
-    return;
-  }
-
-  if (isProduction) {
-    throw new Error(
-      `Missing required production environment variables: ${missing.join(", ")}`
-    );
-  }
-
-  console.warn(
-    `[env] Warning: missing ${missing.join(", ")}. ` +
-      "Copy backend/.env.example to backend/.env before Phase 2."
-  );
-}
 
 module.exports = {
   env,
-  validateEnv,
 };

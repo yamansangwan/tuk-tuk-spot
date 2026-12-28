@@ -1,31 +1,57 @@
 const mongoose = require("mongoose");
-const { env } = require("./env");
+const dns = require("node:dns");
 
-// Connect to MongoDB using Mongoose
+// Use process.env directly — no env.js import needed
+const mongoUri = process.env.MONGO_URI || "mongodb://localhost:27017/tuktukspot";
+const mongoDnsFallbackServers = (
+  process.env.MONGODB_DNS_SERVERS || "1.1.1.1,8.8.8.8"
+)
+  .split(",")
+  .map((server) => server.trim())
+  .filter(Boolean);
+
+async function connectToMongo() {
+  await mongoose.connect(mongoUri, {
+    serverSelectionTimeoutMS: 5000,
+  });
+  console.log(`[db] Connected to MongoDB: ${mongoose.connection.host}`);
+  return true;
+}
+
+function isSrvDnsRefusal(error) {
+  return (
+    error.code === "ECONNREFUSED" &&
+    (error.syscall === "querySrv" ||
+      error.message.startsWith("querySrv ECONNREFUSED"))
+  );
+}
+
 async function connectDB() {
-  if (!env.mongoUri) {
-    console.warn(
-      "[db] MONGO_URI not set — skipping database connection for Phase 1 skeleton."
-    );
-    return false;
-  }
-
   try {
-    await mongoose.connect(env.mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-    });
-    console.log(`[db] Connected to MongoDB: ${mongoose.connection.host}`);
-    return true;
+    return await connectToMongo();
   } catch (error) {
-    console.error("[db] MongoDB connection failed:", error.message);
-    if (env.isProduction) {
-      throw error;
+    if (!isSrvDnsRefusal(error)) {
+      console.error("[db] MongoDB connection failed:", error.message);
+      return false;
     }
-    return false;
+
+    console.warn(
+      "[db] System DNS refused the MongoDB SRV lookup; retrying with configured fallback DNS."
+    );
+
+    try {
+      dns.setServers(mongoDnsFallbackServers);
+      return await connectToMongo();
+    } catch (fallbackError) {
+      console.error(
+        "[db] MongoDB connection failed after DNS fallback:",
+        fallbackError.message
+      );
+      return false;
+    }
   }
 }
 
-// Close MongoDB connection cleanly on shutdown
 async function disconnectDB() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
@@ -33,7 +59,6 @@ async function disconnectDB() {
   }
 }
 
-// Return readable database state for /api/health
 function getDBStatus() {
   const states = {
     0: "disconnected",
