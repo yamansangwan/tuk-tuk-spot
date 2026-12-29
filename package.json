@@ -6,12 +6,15 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed:demo": "node scripts/seedDemoSpots.js",
+    "test": "node --test test/geo.test.js test/nominatim.service.test.js test/photon.service.test.js test/demoSpots.test.js test/spots.controller.test.js test/spots.routes.test.js"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.19.0"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "compression": "^1.8.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -19,10 +22,9 @@
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
-    "imagekit": "^5.0.0",
-    "mongoose": "^8.12.0",
-    "morgan": "^1.10.0",
-    "zod": "^3.24.2"
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.7",
+    "morgan": "^1.10.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

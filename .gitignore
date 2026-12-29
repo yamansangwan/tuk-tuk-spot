@@ -10,3 +10,9 @@ node_modules/
 logs/
 *.log
 uploads/
+
+temp.txt
+temp_server.txt
+test-health.js
+test-spots.js
+test-spots2.js

@@ -1,8 +1,10 @@
-# Models (Phase 2)
+# Models
 
-Mongoose schemas will live here starting in Phase 2:
-- `user.model.js` — accounts, hashed passwords, `role: "user" | "admin"`
-- `spot.model.js` — auto/tuk-tuk stands with GeoJSON `2dsphere` index
+Mongoose schemas live here:
+- `user.model.js` — contributor/admin accounts, bcrypt password hashes, token version, and hashed refresh token
+- `spot.model.js` — active/pending auto stands with GeoJSON `2dsphere` search and stable demo seed keys
+
+Planned models:
 - `review.model.js` — ratings/comments (unique per `{ spotId, userId }`)
 - `report.model.js` — flagged fake/closed stands for admin review
 - `transitCache.model.js` — cached Overpass bus stops with TTL index

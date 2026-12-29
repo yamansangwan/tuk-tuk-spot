@@ -26,6 +26,32 @@ const authLimiter = rateLimit({
   },
 });
 
+// Nominatim must be queried sparingly; the geocoder service also serializes
+// upstream requests and caches repeat searches.
+const locationSearchLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many location searches. Please try again later.",
+    data: null,
+  },
+});
+
+const locationSuggestionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many address suggestions requested. Please try again shortly.",
+    data: null,
+  },
+});
+
 // Write limiter for spot/review/report submissions (anti-spam)
 const writeLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
@@ -42,5 +68,7 @@ const writeLimiter = rateLimit({
 module.exports = {
   apiLimiter,
   authLimiter,
+  locationSearchLimiter,
+  locationSuggestionLimiter,
   writeLimiter,
 };

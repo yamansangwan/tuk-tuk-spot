@@ -2,6 +2,7 @@ const http = require("node:http");
 const { createApp } = require("./app");
 const { env } = require("./config/env");
 const { connectDB, disconnectDB } = require("./config/db");
+const Spot = require("./models/spot.model");
 
 // Catch unexpected synchronous bugs so the process never stays unstable
 process.on("uncaughtException", (err) => {
@@ -10,7 +11,8 @@ process.on("uncaughtException", (err) => {
 });
 
 async function startServer() {
-  await connectDB();
+  const connected = await connectDB();
+  if (connected) await Spot.createIndexes();
 
   const server = http.createServer(createApp());
 

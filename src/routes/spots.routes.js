@@ -1,6 +1,9 @@
 const express = require("express");
 const {
   listNearbySpots,
+  listAddressSuggestions,
+  reverseGeocodeCurrentLocation,
+  searchNearbySpots,
   getSpotById,
   createSpot,
   updateSpot,
@@ -13,12 +16,33 @@ const {
 } = require("../controllers/reviews.controller");
 const { createReport } = require("../controllers/reports.controller");
 const { protect } = require("../middlewares/auth");
-const { writeLimiter } = require("../middlewares/rateLimiter");
+const {
+  writeLimiter,
+  locationSearchLimiter,
+  locationSuggestionLimiter,
+} = require("../middlewares/rateLimiter");
 
 const router = express.Router();
 
 // Guest-accessible read routes (no login wall to find an auto)
 router.get("/", listNearbySpots);
+router.get(
+  "/suggestions",
+  locationSuggestionLimiter,
+  listAddressSuggestions
+);
+router.post(
+  "/suggestions",
+  locationSuggestionLimiter,
+  listAddressSuggestions
+);
+router.post(
+  "/reverse",
+  locationSearchLimiter,
+  reverseGeocodeCurrentLocation
+);
+router.get("/search", locationSearchLimiter, searchNearbySpots);
+router.post("/search", locationSearchLimiter, searchNearbySpots);
 router.get("/:id", getSpotById);
 router.get("/:id/reviews", listReviewsBySpot);
 
