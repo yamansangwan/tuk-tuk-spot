@@ -333,15 +333,55 @@ async function getSpotById(_req, res) {
   }
 }
 
-async function createSpot(_req, res) {
+async function createSpot(req, res) {
   try {
-    return res.status(501).json({
-      success: false,
-      message: "Create auto spot endpoint is planned for Phase 3.",
-      data: null,
+    const { name, address, city, state, category, description } = req.body;
+    
+    // Validate required fields
+    if (!name || !address || !city || !state) {
+      throw new ApiError(400, "Provide name, address, city, and state.");
+    }
+    
+    // Build geo coordinates from body if provided, otherwise throw
+    const lat = Number(req.body.lat);
+    const lng = Number(req.body.lng);
+    if (!lat || !lng || lat < 6.5 || lat > 37.5 || lng < 68 || lng > 97.5) {
+      throw new ApiError(400, "Provide valid coordinates within India.");
+    }
+    
+    const geo = {
+      type: "Point",
+      coordinates: [lng, lat], // GeoJSON: [lng, lat]
+    };
+    
+    const spotData = {
+      name,
+      address,
+      city,
+      state,
+      category: category || "auto-rickshaw",
+      description: description || "",
+      geo,
+      status: "pending", // New spots start as pending, admin confirms later
+      isDemo: false,
+      createdBy: req.user.id, // Associate with logged-in user
+    };
+    
+    const spot = await Spot.create(spotData);
+    return res.json({
+      success: true,
+      message: "Auto spot created successfully. It will appear on the map after admin verification.",
+      data: serializeSpot(spot),
     });
   } catch (error) {
     console.error("[spots.createSpot] Error:", error.message);
+    if (error instanceof ApiError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        data: null,
+      });
+    }
     return res.status(500).json({
       success: false,
       message: "Internal server error.",

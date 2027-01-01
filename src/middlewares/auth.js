@@ -16,7 +16,7 @@ function verifyAccessToken(token) {
 }
 
 async function protect(req, _res, next) {
-  const token = req.cookies?.access_token;
+  const token = req.cookies?.token || req.cookies?.access_token;
   if (!token) {
     throw new ApiError(401, "Authentication required.");
   }

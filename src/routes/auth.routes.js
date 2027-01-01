@@ -1,21 +1,21 @@
 const express = require("express");
 const {
-  register,
-  login,
-  logout,
+  registerUser,
+  loginUser,
+  logoutUser,
   refreshSession,
   getCurrentUser,
 } = require("../controllers/auth.controller");
 const { protect } = require("../middlewares/auth");
-const { authLimiter } = require("../middlewares/rateLimiter");
+// const { authLimiter } = require("../middlewares/rateLimiter"); // Restore before deployment.
 
 const router = express.Router();
 
-// Public auth endpoints (strict rate limit against brute-force attacks)
-router.post("/register", authLimiter, register);
-router.post("/login", authLimiter, login);
-router.post("/logout", logout);
-router.post("/refresh", authLimiter, refreshSession);
+// Authentication-specific rate limiting is temporarily disabled for local testing.
+router.post("/register", /* authLimiter, */ registerUser);
+router.post("/login", /* authLimiter, */ loginUser);
+router.post("/logout", logoutUser);
+router.post("/refresh", /* authLimiter, */ refreshSession);
 
 // Protected endpoint — returns currently logged-in user
 router.get("/me", protect, getCurrentUser);

@@ -8,7 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed:demo": "node scripts/seedDemoSpots.js",
-    "test": "node --test test/geo.test.js test/nominatim.service.test.js test/photon.service.test.js test/demoSpots.test.js test/spots.controller.test.js test/spots.routes.test.js"
+    "test": "node --test test/auth.routes.test.js test/geo.test.js test/nominatim.service.test.js test/photon.service.test.js test/demoSpots.test.js test/spots.controller.test.js test/spots.routes.test.js"
   },
   "engines": {
     "node": ">=20.19.0"
