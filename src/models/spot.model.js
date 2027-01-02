@@ -78,6 +78,8 @@ const spotSchema = new mongoose.Schema(
       ref: "User",
       default: null,
     },
+    moderatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    moderatedAt: { type: Date, default: null },
     seedKey: {
       type: String,
       trim: true,
@@ -91,6 +93,8 @@ const spotSchema = new mongoose.Schema(
 
 spotSchema.index({ geo: "2dsphere" });
 spotSchema.index({ city: 1, status: 1 });
+spotSchema.index({ createdBy: 1, createdAt: -1 });
+spotSchema.index({ status: 1, createdAt: -1 });
 
 module.exports =
   mongoose.models.Spot || mongoose.model("Spot", spotSchema);

@@ -334,60 +334,31 @@ async function getSpotById(_req, res) {
 }
 
 async function createSpot(req, res) {
-  try {
-    const { name, address, city, state, category, description } = req.body;
-    
-    // Validate required fields
-    if (!name || !address || !city || !state) {
-      throw new ApiError(400, "Provide name, address, city, and state.");
+  const body = req.body || {};
+  const fields = { name: 120, address: 240, city: 80, state: 80, description: 500 };
+  const details = {};
+  for (const [key, max] of Object.entries(fields)) {
+    const value = body[key];
+    if (key === "description" && value === undefined) { details[key] = ""; continue; }
+    if (typeof value !== "string" || (key !== "description" && !value.trim()) || value.trim().length > max) {
+      throw new ApiError(400, `Enter a valid ${key} (up to ${max} characters).`);
     }
-    
-    // Build geo coordinates from body if provided, otherwise throw
-    const lat = Number(req.body.lat);
-    const lng = Number(req.body.lng);
-    if (!lat || !lng || lat < 6.5 || lat > 37.5 || lng < 68 || lng > 97.5) {
-      throw new ApiError(400, "Provide valid coordinates within India.");
-    }
-    
-    const geo = {
-      type: "Point",
-      coordinates: [lng, lat], // GeoJSON: [lng, lat]
-    };
-    
-    const spotData = {
-      name,
-      address,
-      city,
-      state,
-      category: category || "auto-rickshaw",
-      description: description || "",
-      geo,
-      status: "pending", // New spots start as pending, admin confirms later
-      isDemo: false,
-      createdBy: req.user.id, // Associate with logged-in user
-    };
-    
-    const spot = await Spot.create(spotData);
-    return res.json({
-      success: true,
-      message: "Auto spot created successfully. It will appear on the map after admin verification.",
-      data: serializeSpot(spot),
-    });
-  } catch (error) {
-    console.error("[spots.createSpot] Error:", error.message);
-    if (error instanceof ApiError) {
-      return res.status(error.statusCode).json({
-        success: false,
-        message: error.message,
-        data: null,
-      });
-    }
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error.",
-      data: null,
-    });
+    details[key] = value.trim();
   }
+  const { lat, lng } = body;
+  if (!isValidIndiaPoint(lat, lng)) {
+    throw new ApiError(400, "Choose valid coordinates within India.");
+  }
+  const spot = await Spot.create({
+    ...details, geo: { type: "Point", coordinates: [lng, lat] },
+    category: "auto-rickshaw", status: "pending", isDemo: false, createdBy: req.user.id,
+  });
+  return res.status(201).json({ success: true, message: "Spot submitted! It will appear on the map after approval.", data: { ...serializeSpot(spot), status: spot.status } });
+}
+
+async function listMySpots(req, res) {
+  const spots = await Spot.find({ createdBy: req.user.id }).sort({ createdAt: -1 }).limit(100).lean();
+  return res.json({ success: true, data: spots.map(spot => ({ ...serializeSpot(spot), status: spot.status, createdAt: spot.createdAt })) });
 }
 
 async function updateSpot(_req, res) {
@@ -448,6 +419,7 @@ module.exports = {
   searchNearbySpots,
   getSpotById,
   createSpot,
+  listMySpots,
   updateSpot,
   deleteSpot,
   confirmSpotActive,

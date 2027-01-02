@@ -6,6 +6,7 @@ const {
   searchNearbySpots,
   getSpotById,
   createSpot,
+  listMySpots,
   updateSpot,
   deleteSpot,
   confirmSpotActive,
@@ -43,6 +44,7 @@ router.post(
 );
 router.get("/search", locationSearchLimiter, searchNearbySpots);
 router.post("/search", locationSearchLimiter, searchNearbySpots);
+router.get("/mine", protect, listMySpots);
 router.get("/:id", getSpotById);
 router.get("/:id/reviews", listReviewsBySpot);
 
